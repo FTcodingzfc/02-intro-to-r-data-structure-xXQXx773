@@ -1,0 +1,61 @@
+``` {r}
+library(data.table)
+#1.data.table是一个R包，是R中用于存储数据的标准数据结构。是data.frame的增强版，data.table可以代替data.frame,as.data.table()  
+mtcars <- as.data.table(mtcars)
+#2.fread(),结构化文本表格数据，fwrite()
+fread("mtcars.txt")
+fwrite(mtcars,"mtcars.txt")
+#3.i：行筛选条件  j：列操作  by：分组变量    执行顺序：先i筛选 → 再by分组 → 最后j计算
+xqx<-mtcars[3:27,vs==1,by=mpg]
+#4.用[]
+mtcars[,mpg] + mtcars[,qsec]
+#5.行筛选需逻辑向量
+mtcars[mpg==33.9] 
+#以下data.frame格式的列筛选,data.frame当中的列筛选⽅式能能⽤在data.table当中
+mtcars[, c("mpg", "hp")]
+mtcars[,.(mpg,hp)]
+#6.列变量,生成一个data.table
+mtcars[,.(drat)]
+#生成一个向量
+mtcars[,drat]
+#7.以下是多个变量进⾏排序操作，order(,-)-表示降序，默认升序,i
+mtcars[order(cyl, -mpg)] 
+#可以同时进⾏筛选和排序操作
+mtcars[vs == 1][order(mpg)]
+#8.添加或更改需要⽤到:=
+mtcars[,zjc:=mpg + qsec]
+mtcars[,zjc:=zjc+2]
+#添加多列数据
+mtcars[,c("qqq", "xxx"):=.(mpg * 0.5, hp * 0.1)]
+#9.分组操作是把相同的内容聚为一个组,keyby可以自动按分组中的变量排序。
+mtcars[,.(sum(mpg),sum(cyl)),by=.(vs,am)]
+mtcars[,.(sum(mpg),sum(cyl)),keyby=.(vs,am)]
+#10.分组和筛选进⾏组合操作
+mtcars[,.(sum(mpg),sum(cyl)),by = .(vs, aaa = am==1)]
+#11..SD表示整个 data.table 数据集,数据结构为data。table型
+xqx1 <- mtcars[,.SD]
+class(xqx1)
+#经过分组操作以后⽣成的结构是data。table
+xqx2 <- mtcars[,.SD,by=vs]
+class(xqx2)
+#12..N表示统计行数，数据结构为整形
+xqx3 <- mtcars[,.N]
+class(xqx3)
+#经过分组操作以后⽣成的结构是data。table
+xqx4 <- mtcars[,.N,by=vs]
+class(xqx4)
+#13.链式操作,连续使用[]运算符将多个data.table操作连接成单行代码的技术
+mtcars[vs==1&am==1][,.(mpg_aver=mean(mpg),cyl_aver=mean(cyl))]
+#14.第一种on连接，第二种merge函数,区别就是第二种更加便捷
+xqx5 <- mtcars[1:10, .(ccc = row.names(mtcars)[1:10], mpg)]
+xqx6 <- mtcars[5:15, .(ccc = row.names(mtcars)[5:15], hp)]
+xqx5[xqx6,on = "ccc"]
+merge(xqx5,xqx6,by="ccc",all=TRUE)
+#15.rbindlist
+mtcars1=mtcars+1
+mmm<-rbindlist(list(mtcars,mtcars1))
+#16.melt操作即将宽格式转换成长格式
+nnn<- melt(mtcars,id.vars = "cyl",measure.vars = c("mpg", "hp"))
+#cast操作长格式转为宽格式
+dcast(nnn, cyl ~ variable, fun = mean)
+```
